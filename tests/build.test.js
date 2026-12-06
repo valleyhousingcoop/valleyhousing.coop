@@ -58,13 +58,15 @@ test("the static build renders the README, editor settings, pages, and redirects
   assert.match(home, /<form method="post" action="https:\/\/vhc-workers\.s-shanabrook\.workers\.dev"/);
   assert.match(home, /<label for="email">Get updates<\/label>/);
   assert.match(home, /<button type="submit">Sign me up<\/button>/);
+  assert.match(home, /id="circles"[\s\S]*<form method="post"/);
+  assert.match(home, /<noscript>[\s\S]*mailto:membership@valleyhousing\.coop/);
   assert.match(home, /id="membership-counts"/);
   assert.match(home, /href="\/get-involved\/">Get involved<\/a>/);
   const standalone = await readFile(path.join(folder, "dist/get-involved/index.html"), "utf8");
   assert.match(standalone, /<title>Get involved \| Valley &amp; neighbors<\/title>/);
   assert.match(standalone, /<h1>Get involved<\/h1>/);
   assert.match(standalone, /src="\/media\/logo\.png"/);
-  assert.doesNotMatch(standalone, /membership-counts|<form/);
+  assert.doesNotMatch(standalone, /membership-counts|id="circles"|<form/);
   const redirect = await readFile(path.join(folder, "dist/join/index.html"), "utf8");
   assert.match(redirect, /http-equiv="refresh" content="0; url=\/get-involved\/\?a=1&amp;b=2#info"/);
   assert.match(redirect, /href="\/get-involved\/\?a=1&amp;b=2#info"/);

@@ -1,8 +1,11 @@
+import { circles } from "./circles.js";
 import { memberCounts } from "./member-counts.js";
 
 export default {
   async fetch(request, env, ctx) {
-    if (new URL(request.url).pathname === "/api/member-counts") {
+    const path = new URL(request.url).pathname;
+    if (path === "/api/circles") return circles(request, env, ctx);
+    if (path === "/api/member-counts") {
       return memberCounts(request, ctx);
     }
 

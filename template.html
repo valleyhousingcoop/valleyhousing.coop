@@ -40,6 +40,12 @@
       small {
         color: #555;
       }
+      #circles ul {
+        padding-inline-start: 1.15rem;
+      }
+      #circles li {
+        margin-block: 0.25rem;
+      }
       img {
         max-width: 100%;
         height: auto;
@@ -50,6 +56,59 @@
     {{HOME_LINK}}
 {{BODY}}
     <!-- home-only -->
+    <section id="circles" aria-labelledby="circles-heading">
+      <h2 id="circles-heading">Circles</h2>
+      <div id="circle-list" aria-live="polite"></div>
+      <noscript>
+        <p>Circles are temporarily unavailable. Contact <a href="mailto:membership@valleyhousing.coop">Membership</a>.</p>
+      </noscript>
+    </section>
+    <script type="module">
+      const directory = document.getElementById("circle-list");
+      directory.textContent = "Loading circles…";
+      try {
+        const response = await fetch("https://vhc-workers.s-shanabrook.workers.dev/api/circles", {
+          credentials: "omit",
+          cache: "no-store",
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!response.ok) throw new Error("Could not load circles");
+        const circles = await response.json();
+        if (!Array.isArray(circles) || circles.length === 0) throw new Error("Invalid circles");
+
+        const items = new Map();
+        const root = document.createElement("ul");
+        for (const circle of circles) {
+          const item = document.createElement("li");
+          if (circle.email) {
+            const link = document.createElement("a");
+            link.href = "mailto:" + encodeURIComponent(circle.email).replace("%40", "@");
+            link.textContent = circle.name;
+            item.append(link);
+          } else {
+            item.textContent = circle.name;
+          }
+          if (circle.aim) item.append(": " + circle.aim);
+          items.set(circle.id, { item, children: document.createElement("ul") });
+        }
+        for (const circle of circles) {
+          const { item } = items.get(circle.id);
+          const siblings = circle.parent === null ? root : items.get(circle.parent).children;
+          siblings.append(item);
+        }
+        for (const { item, children } of items.values()) {
+          if (children.childElementCount) item.append(children);
+        }
+        if (root.childElementCount !== 1) throw new Error("Invalid circle hierarchy");
+        directory.replaceChildren(root);
+      } catch {
+        const link = document.createElement("a");
+        link.href = "mailto:membership@valleyhousing.coop";
+        link.textContent = "Membership";
+        directory.replaceChildren("Circles are temporarily unavailable. Contact ", link, ".");
+      }
+    </script>
+
     <form method="post" action="https://vhc-workers.s-shanabrook.workers.dev">
       <label for="email">{{NEWSLETTER_LABEL}}</label>
       <input id="email" name="email" type="email" required />
