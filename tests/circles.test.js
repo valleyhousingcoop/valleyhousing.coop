@@ -31,7 +31,7 @@ beforeEach(() => {
     group("general-circle", "mission-circle"),
     group("dev", "general-circle", { full_name: "Development Circle" }),
     group("sfl-dev", "dev", { incoming_email: "internal@forum.valleyhousing.coop" }),
-    group("17-adams-st-circle", null, { bio_raw: "Aim: **Resident control.**\nDomain: Other text" }),
+    group("17-adams-st-circle", "dev", { bio_raw: "Parent Circle: @dev\n\n## Aim\n\nResident control.\n\n## Domain\nOther text" }),
     ...Array.from({ length: 12 }, (_, index) => group("ignored-" + index, "general-circle")),
   ];
   cache = new Map();
@@ -106,7 +106,7 @@ test("omits non-public, ambiguous, disconnected, cyclic, and excessively deep br
     group("finance-circle", "land-stewardship"),
     group("dev", "sfl-dev"),
     group("sfl-dev", "dev"),
-    group("17-adams-st-circle", "unknown"),
+    group("17-adams-st-circle", null, { bio_raw: "Aim: **Resident control.**" }),
   ];
   const response = await worker.fetch(new Request(endpoint), env, ctx);
   assert.deepEqual((await response.json()).map(({ id }) => id), [

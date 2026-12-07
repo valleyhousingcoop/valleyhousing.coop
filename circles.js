@@ -11,7 +11,6 @@ const publicCircles = new Set([
   "sfl-dev",
   "17-adams-st-circle",
 ]);
-const adamsStreet = "17-adams-st-circle";
 
 export async function circles(request, env, ctx) {
   const headers = {
@@ -103,24 +102,14 @@ function circleDirectory(groups) {
     if (group?.visibility_level !== 0) continue;
     const bio = typeof group.bio_raw === "string" ? group.bio_raw.replace(/\r\n/g, "\n") : "";
     const parentLines = bio.match(/^[ \t]*Parent Circle:[^\n]*/gim) ?? [];
-    let parent = parentLines.length === 1
-      ? /^Parent Circle:[ \t]*@([a-z0-9_-]+)[ \t]*$/i.exec(parentLines[0].trim())?.[1]
+    const parent = parentLines.length === 0 && id === root ? null
+      : parentLines.length === 1 ? /^Parent Circle:[ \t]*@([a-z0-9_-]+)[ \t]*$/i.exec(parentLines[0].trim())?.[1]
       : undefined;
-
-    if (parentLines.length === 0) {
-      if (id === root) parent = null;
-      // Remove the override when Discourse declares the approved parent.
-      if (id === adamsStreet) parent = "dev";
-    }
     if (parent === undefined || (id === root && parent !== null)) continue;
 
     const sections = bio.split(/^ {0,3}#{1,6}[ \t]+/m).slice(1);
     const aimSection = sections.find((section) => /^Aim(?:[ \t]+#+)?[ \t]*\n/i.test(section));
-    let aim = aimSection?.slice(aimSection.indexOf("\n") + 1).trim() ?? "";
-    if (!aim && id === adamsStreet) {
-      // This bio still uses an inline Aim label.
-      aim = /^Aim:[ \t]*(.+)$/im.exec(bio)?.[1].trim().replace(/^\*\*(.+)\*\*$/, "$1") ?? "";
-    }
+    const aim = aimSection?.slice(aimSection.indexOf("\n") + 1).trim() ?? "";
 
     const email = typeof group.incoming_email === "string"
       ? group.incoming_email
