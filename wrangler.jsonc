@@ -2,6 +2,7 @@
   "name": "vhc-workers",
   "main": "main.js",
   "compatibility_date": "2024-05-01",
+  "compatibility_flags": ["cache_option_enabled"],
   "vars": {
     "BASE_URL": "https://forum.valleyhousing.coop",
     "API_USER": "system",
